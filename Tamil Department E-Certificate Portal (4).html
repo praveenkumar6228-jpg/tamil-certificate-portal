@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>தமிழ்த்துறை மின்-சான்றிதழ் தளம் | Kongunadu Arts & Science College</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter + Noto Sans Tamil + Noto Serif Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800;900&family=Noto+Serif+Tamil:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- html2canvas & jsPDF for Bulletproof Mobile Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    :root {
+      --font-ui: 'Inter', 'Noto Sans Tamil', sans-serif;
+      --font-tamil: 'Noto Sans Tamil', sans-serif;
+      --font-tamil-serif: 'Noto Serif Tamil', 'Noto Sans Tamil', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: #060b18;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-tamil {
+      font-family: var(--font-tamil);
+    }
+
+    .font-tamil-serif {
+      font-family: var(--font-tamil-serif);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1224;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    /* Exact A4 Landscape Certificate Sheet (1123px x 794px at 96dpi) */
+    .cert-sheet {
+      width: 1123px;
+      height: 794px;
+      background-color: #FDFBF7;
+      position: relative;
+      overflow: hidden;
+      color: #1e293b;
+      font-family: var(--font-tamil);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .cert-outer-border {
+      position: absolute;
+      inset: 14px;
+      border: 3px solid #C59B27;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .cert-inner-border {
+      position: absolute;
+      inset: 22px;
+      border: 1.5px solid #D9B650;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .cert-title-shadow {
+      text-shadow: 0 2px 3px rgba(79, 109, 40, 0.22);
+    }
+
+    /* Off-screen Export Stage */
+    #export-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 1123px;
+      height: 794px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 1;
+      overflow: hidden;
+    }
+
+    /* Print A4 Landscape Styles */
+    #print-stage {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FDFBF7 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #app-root, #toast-container, #loading-overlay, #confirm-modal, #export-stage {
+        display: none !important;
+      }
+      #print-stage {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 297mm;
+        height: 210mm;
+        margin: 0;
+        padding: 0;
+        background: #FDFBF7 !important;
+        overflow: hidden;
+      }
+      #print-stage .cert-sheet {
+        width: 297mm !important;
+        height: 210mm !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#060b18] text-slate-100 antialiased">
+
+  <!-- ==================== MAIN APP ROOT ==================== -->
+  <div id="app-root" class="min-h-screen flex flex-col">
+
+    <!-- ==================== LOGIN VIEW (INSTANT LOAD) ==================== -->
+    <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      <!-- Subtle Background Glow -->
+      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div class="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-blue-600/10 blur-3xl"></div>
+      </div>
+
+      <div class="w-full max-w-md relative z-10">
+        <!-- App Brand Header -->
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 shadow-lg shadow-amber-500/20 mb-3 border border-amber-300/40">
+            <svg class="w-9 h-9 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-tamil">தமிழ்த்துறை மின்-சான்றிதழ் தளம்</h1>
+          <p class="text-xs sm:text-sm text-amber-400/90 font-medium mt-1 font-tamil">கொங்குநாடு கலை மற்றும் அறிவியல் கல்லூரி (தன்னாட்சி)</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Coimbatore - 641 029 • E-Certificate Portal</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl">
+          <!-- Mode Switcher Tabs -->
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-950 rounded-2xl border border-slate-800/80 mb-5">
+            <button
+              id="tab-user-login"
+              type="button"
+              class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-md"
+            >
+              Participant Login
+            </button>
+            <button
+              id="tab-admin-login"
+              type="button"
+              class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white"
+            >
+              Admin Login
+            </button>
+          </div>
+
+          <!-- PARTICIPANT LOGIN FORM -->
+          <form id="user-login-form" class="space-y-4" autocomplete="off">
+            <!-- Helpful Active Access Code Badge -->
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] text-slate-400 font-tamil">நிகழ்வு அணுகல் குறியீடு (Access Code)</p>
+                <p id="login-access-code-hint" class="text-sm font-mono font-extrabold text-amber-300 tracking-widest mt-0.5">TAMIL2026</p>
+              </div>
+              <button
+                id="btn-quick-fill-code"
+                type="button"
+                class="shrink-0 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold transition active:scale-95"
+              >
+                Tap to Fill
+              </button>
+            </div>
+
+            <div>
+              <label for="user-access-code" class="block text-xs font-semibold text-slate-300 mb-1.5 font-tamil">
+                அணுகல் குறியீட்டை உள்ளிடவும் (Enter Access Code)
+              </label>
+              <input
+                id="user-access-code"
+                type="text"
+                required
+                placeholder="e.g. TAMIL2026"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm font-mono uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-[0.98] font-tamil"
+            >
+              உள்நுழைக / Login to Download
+            </button>
+          </form>
+
+          <!-- ADMIN LOGIN FORM (Zero Hints / Zero Pre-filled Credentials) -->
+          <form id="admin-login-form" class="space-y-4 hidden" autocomplete="off">
+            <div>
+              <label for="admin-username" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                Admin Username
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                required
+                placeholder="Enter username"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition"
+              />
+            </div>
+
+            <div>
+              <label for="admin-password" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                Password
+              </label>
+              <div class="relative">
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  placeholder="Enter password"
+                  class="w-full pl-4 pr-12 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition"
+                />
+                <button
+                  id="btn-toggle-admin-pw"
+                  type="button"
+                  aria-label="Toggle password visibility"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-amber-400 transition"
+                >
+                  <svg id="eye-icon-show" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg id="eye-icon-hide" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-[0.98]"
+            >
+              Sign In to Admin Studio
+            </button>
+          </form>
+        </div>
+
+        <!-- Sync Status Pill -->
+        <div class="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="sync-status-text">Portal Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN PORTAL VIEW (USER & ADMIN) ==================== -->
+    <div id="portal-view" class="hidden min-h-screen flex-col">
+
+      <!-- TOP APP BAR -->
+      <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-lg border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shrink-0 shadow">
+              <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white truncate font-tamil">தமிழ்த்துறை மின்-சான்றிதழ்</h2>
+              <p id="role-badge" class="text-[11px] text-amber-400 font-medium truncate">Participant Portal</p>
+            </div>
+          </div>
+
+          <button
+            id="btn-logout"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-slate-300 hover:text-red-300 text-xs font-bold transition flex items-center gap-1.5 shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MOBILE ADMIN VIEW SWITCHER (Editor vs Preview) -->
+      <div id="mobile-admin-switcher" class="hidden lg:hidden sticky top-[65px] z-20 bg-slate-900/95 border-b border-slate-800 px-4 py-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mob-btn-editor" type="button" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">
+            Edit Certificate
+          </button>
+          <button id="mob-btn-preview" type="button" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 transition">
+            Live Preview & Export
+          </button>
+        </div>
+      </div>
+
+      <!-- WORKSPACE CONTAINER -->
+      <main class="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
+
+        <!-- ==================== ADMIN EDITOR SIDEBAR ==================== -->
+        <aside id="admin-panel" class="hidden w-full lg:w-[430px] xl:w-[460px] bg-slate-900/70 border-r border-slate-800 flex-col lg:h-[calc(100vh-65px)] lg:sticky lg:top-[65px]">
+          <!-- Admin Section Tabs -->
+          <div class="p-3 border-b border-slate-800 bg-slate-950/60">
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-admin-tab="text" class="admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-bold bg-amber-500 text-slate-950 transition">
+                Text
+              </button>
+              <button type="button" data-admin-tab="logos" class="admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-300 hover:text-white transition">
+                Logos
+              </button>
+              <button type="button" data-admin-tab="sigs" class="admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-300 hover:text-white transition">
+                5 Sigs
+              </button>
+              <button type="button" data-admin-tab="security" class="admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-300 hover:text-white transition">
+                Security
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrollable Tab Content -->
+          <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+            <!-- TAB 1: TEXT & EVENT -->
+            <div id="admin-tab-text" class="admin-tab-pane space-y-3.5">
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Preview Sample Name</h3>
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="edit-preview-prefix" class="col-span-1 px-2.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil">
+                    <option value="செல்வன்">செல்வன்</option>
+                    <option value="செல்வி">செல்வி</option>
+                    <option value="திரு">திரு</option>
+                    <option value="திருமதி">திருமதி</option>
+                    <option value="முனைவர்">முனைவர்</option>
+                    <option value="">None</option>
+                  </select>
+                  <input id="edit-preview-name" type="text" placeholder="Sample Name" class="col-span-2 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+              </div>
+
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">College & Department Header</h3>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">College Name (Line 1)</label>
+                  <input id="edit-college1" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">College Name (Line 2)</label>
+                  <input id="edit-college2" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Autonomous Tag</label>
+                  <input id="edit-status" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">NAAC Subtitle</label>
+                  <input id="edit-accred1" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">UGC Subtitle</label>
+                  <input id="edit-accred2" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">City & Pincode</label>
+                  <input id="edit-city" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Department Name</label>
+                    <input id="edit-dept" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Degree Subtitle</label>
+                    <input id="edit-dept-sub" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Presenter Label</label>
+                    <input id="edit-presenter" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Certificate Title</label>
+                    <input id="edit-title" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Event & Body Details</h3>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Event Date</label>
+                  <input id="edit-date" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Event Topic</label>
+                  <input id="edit-topic" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Body Closing Text</label>
+                  <textarea id="edit-body-suffix" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: LOGOS & WATERMARK -->
+            <div id="admin-tab-logos" class="admin-tab-pane hidden space-y-3.5">
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Header Emblems & Logos</h3>
+                <p class="text-[11px] text-slate-400">Images are automatically compressed for fast cloud saving & mobile PDF export.</p>
+
+                <!-- Left College Logo -->
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-white">Left College Logo</p>
+                    <p id="status-logoLeft" class="text-[11px] text-slate-400">Default SVG Emblem</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden asset-upload" data-asset-key="logoLeft" />
+                    </label>
+                    <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs font-bold asset-remove" data-asset-key="logoLeft">✕</button>
+                  </div>
+                </div>
+
+                <!-- Right Logo 1 -->
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-white">Right Emblem 1 (54th Year)</p>
+                    <p id="status-logoRight1" class="text-[11px] text-slate-400">Default SVG Emblem</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden asset-upload" data-asset-key="logoRight1" />
+                    </label>
+                    <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs font-bold asset-remove" data-asset-key="logoRight1">✕</button>
+                  </div>
+                </div>
+
+                <!-- Right Logo 2 -->
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-white">Right Emblem 2 (Tamil Club)</p>
+                    <p id="status-logoRight2" class="text-[11px] text-slate-400">Default SVG Emblem</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden asset-upload" data-asset-key="logoRight2" />
+                    </label>
+                    <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs font-bold asset-remove" data-asset-key="logoRight2">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Background Watermark -->
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Center Background Watermark</h3>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-white">Watermark Image</p>
+                    <p id="status-watermark" class="text-[11px] text-slate-400">Subtle Default Pattern</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden asset-upload" data-asset-key="watermark" />
+                    </label>
+                    <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs font-bold asset-remove" data-asset-key="watermark">✕</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-slate-300">Watermark Opacity</span>
+                    <span id="watermark-opacity-val" class="font-mono font-bold text-amber-400">12%</span>
+                  </div>
+                  <input id="edit-watermark-opacity" type="range" min="0" max="40" value="12" class="w-full accent-amber-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: 5 SIGNATURES -->
+            <div id="admin-tab-sigs" class="admin-tab-pane hidden space-y-3">
+              <p class="text-[11px] text-slate-400 px-1">Upload transparent PNG or clean white-background signatures and edit designations below.</p>
+              <div id="admin-sigs-container" class="space-y-3"></div>
+            </div>
+
+            <!-- TAB 4: SECURITY & SETTINGS -->
+            <div id="admin-tab-security" class="admin-tab-pane hidden space-y-3.5">
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Participant Access Code</h3>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Active Event Access Code</label>
+                  <input id="edit-access-code" type="text" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono uppercase tracking-widest text-white" />
+                </div>
+              </div>
+
+              <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Admin Credentials</h3>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Admin Username</label>
+                  <input id="edit-admin-user" type="text" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Admin Password</label>
+                  <input id="edit-admin-pass" type="text" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+                </div>
+              </div>
+
+              <div class="bg-red-950/30 border border-red-900/50 rounded-2xl p-3.5 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-red-400">Danger Zone</h3>
+                <p class="text-[11px] text-slate-400">Restore all certificate text, logos, signatures, and credentials back to factory defaults.</p>
+                <button id="btn-reset-defaults" type="button" class="w-full py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold transition">
+                  Reset Everything to Default
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STICKY SAVE BUTTON -->
+          <div class="p-3.5 border-t border-slate-800 bg-slate-950/90 backdrop-blur">
+            <button
+              id="btn-save-all"
+              type="button"
+              class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Save All Changes</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- ==================== RIGHT WORKSPACE: PARTICIPANT FORM + PREVIEW + EXPORT ==================== -->
+        <section id="preview-pane" class="flex-1 flex flex-col p-3.5 sm:p-5 gap-4 min-w-0">
+
+          <!-- PARTICIPANT DETAILS CARD (Shown in User Mode) -->
+          <div id="user-details-card" class="hidden bg-slate-900/90 border border-amber-500/30 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white font-tamil">உங்கள் விவரங்களை உள்ளிடவும் (Participant Details)</h3>
+                <p class="text-xs text-slate-400 font-tamil mt-0.5">முன்னொட்டைத் தேர்ந்தெடுத்து, உங்கள் பெயரை தமிழ் அல்லது English-ல் type செய்யவும்.</p>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Live Preview</span>
+            </div>
+
+            <!-- Prefix Pill Buttons -->
+            <div>
+              <label class="block text-xs font-semibold text-amber-400 mb-2 font-tamil">முன்னொட்டு (Select Prefix)</label>
+              <div id="user-prefix-pills" class="flex flex-wrap gap-2">
+                <button type="button" data-prefix="செல்வன்" class="prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-tamil transition active:scale-95 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow">செல்வன்</button>
+                <button type="button" data-prefix="செல்வி" class="prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-white">செல்வி</button>
+                <button type="button" data-prefix="திரு" class="prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-white">திரு</button>
+                <button type="button" data-prefix="திருமதி" class="prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-white">திருமதி</button>
+                <button type="button" data-prefix="முனைவர்" class="prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-white">முனைவர்</button>
+                <button type="button" data-prefix="" class="prefix-pill px-3.5 py-2.5 rounded-xl text-xs font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white">இல்லை (None)</button>
+              </div>
+            </div>
+
+            <!-- Participant Name Input -->
+            <div>
+              <label for="dashboard-user-name" class="block text-xs font-semibold text-amber-400 mb-1.5 font-tamil">பெயர் (Name — தமிழ் / English)</label>
+              <input
+                id="dashboard-user-name"
+                type="text"
+                placeholder="உங்கள் பெயரை உள்ளிடவும் (தமிழ் / English)"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm sm:text-base font-tamil placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition"
+              />
+            </div>
+          </div>
+
+          <!-- OFFICIAL EVENT INFO + EXPORT BUTTONS -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Official Event Info</p>
+                <p id="info-topic" class="text-xs sm:text-sm font-bold text-amber-400 font-tamil truncate mt-0.5">அறநூற்கருத்தும் அன்றாட வாழ்வும்</p>
+              </div>
+              <span id="info-date" class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold text-slate-200 shrink-0">08.12.2026</span>
+            </div>
+
+            <!-- Export Buttons Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <button
+                id="btn-download-png"
+                type="button"
+                class="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>HD PNG</span>
+              </button>
+
+              <button
+                id="btn-download-pdf"
+                type="button"
+                class="py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs sm:text-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span>A4 PDF</span>
+              </button>
+
+              <button
+                id="btn-print-a4"
+                type="button"
+                class="col-span-2 sm:col-span-1 py-3 px-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Print A4 Landscape</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ZOOM CONTROLS -->
+          <div class="flex items-center justify-center">
+            <div class="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-full px-3 py-1.5 shadow">
+              <span class="text-[11px] text-slate-400 font-semibold mr-1">Zoom</span>
+              <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center justify-center">−</button>
+              <span id="zoom-label" class="text-xs font-mono font-bold text-amber-400 min-w-[42px] text-center">Fit</span>
+              <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center justify-center">+</button>
+              <button id="btn-zoom-fit" type="button" class="ml-1 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200">Fit Screen</button>
+            </div>
+          </div>
+
+          <!-- RESPONSIVE CERTIFICATE PREVIEW VIEWPORT -->
+          <div id="cert-viewport" class="w-full overflow-auto rounded-2xl bg-slate-950/80 border border-slate-800/80 p-3 sm:p-5 flex justify-center items-start min-h-[300px]">
+            <div id="cert-scale-wrapper" style="transform-origin: top center; transition: transform 0.15s ease;">
+
+              <!-- ==================== EXACT A4 LANDSCAPE CERTIFICATE (1123px x 794px) ==================== -->
+              <div id="certificate-node" class="cert-sheet shadow-2xl">
+                <!-- Golden Double Border -->
+                <div class="cert-outer-border"></div>
+                <div class="cert-inner-border"></div>
+
+                <!-- Ornamental Corner Flourishes (Inline SVG) -->
+                <svg class="absolute top-3 left-3 w-16 h-16 z-20 pointer-events-none" viewBox="0 0 80 80" fill="none">
+                  <path d="M6 6 H48 C30 6 18 18 18 36 V6" stroke="#B88A1E" stroke-width="2" />
+                  <path d="M6 6 V48 C6 30 18 18 36 18 H6" stroke="#B88A1E" stroke-width="2" />
+                  <circle cx="14" cy="14" r="3" fill="#C59B27" />
+                </svg>
+                <svg class="absolute top-3 right-3 w-16 h-16 z-20 pointer-events-none -scale-x-100" viewBox="0 0 80 80" fill="none">
+                  <path d="M6 6 H48 C30 6 18 18 18 36 V6" stroke="#B88A1E" stroke-width="2" />
+                  <path d="M6 6 V48 C6 30 18 18 36 18 H6" stroke="#B88A1E" stroke-width="2" />
+                  <circle cx="14" cy="14" r="3" fill="#C59B27" />
+                </svg>
+                <svg class="absolute bottom-3 left-3 w-16 h-16 z-20 pointer-events-none -scale-y-100" viewBox="0 0 80 80" fill="none">
+                  <path d="M6 6 H48 C30 6 18 18 18 36 V6" stroke="#B88A1E" stroke-width="2" />
+                  <path d="M6 6 V48 C6 30 18 18 36 18 H6" stroke="#B88A1E" stroke-width="2" />
+                  <circle cx="14" cy="14" r="3" fill="#C59B27" />
+                </svg>
+                <svg class="absolute bottom-3 right-3 w-16 h-16 z-20 pointer-events-none scale-x-[-1] scale-y-[-1]" viewBox="0 0 80 80" fill="none">
+                  <path d="M6 6 H48 C30 6 18 18 18 36 V6" stroke="#B88A1E" stroke-width="2" />
+                  <path d="M6 6 V48 C6 30 18 18 36 18 H6" stroke="#B88A1E" stroke-width="2" />
+                  <circle cx="14" cy="14" r="3" fill="#C59B27" />
+                </svg>
+
+                <!-- Center Background Watermark -->
+                <div id="cert-watermark-layer" class="absolute inset-0 flex items-center justify-center pointer-events-none z-0" style="opacity: 0.12;">
+                  <img id="cert-watermark-img" src="" alt="" class="hidden max-w-[680px] max-h-[520px] object-contain" />
+                  <svg id="cert-watermark-default" class="w-[460px] h-[460px]" viewBox="0 0 200 200" fill="none">
+                    <circle cx="100" cy="100" r="88" stroke="#8B6914" stroke-width="2" stroke-dasharray="6 4" />
+                    <circle cx="100" cy="100" r="72" stroke="#8B6914" stroke-width="1.5" />
+                    <path d="M100 32 L116 74 L160 74 L124 100 L138 144 L100 118 L62 144 L76 100 L40 74 L84 74 Z" fill="#C59B27" fill-opacity="0.35" />
+                    <text x="100" y="108" text-anchor="middle" fill="#7A5A10" font-size="22" font-weight="700">தமிழ்</text>
+                  </svg>
+                </div>
+
+                <!-- CERTIFICATE INNER CONTENT -->
+                <div class="relative z-10 h-full flex flex-col justify-between px-12 py-9">
+
+                  <!-- TOP ROW: LOGOS & COLLEGE HEADER -->
+                  <div class="flex items-start justify-between gap-4">
+                    <!-- Left College Logo -->
+                    <div class="w-[104px] h-[104px] flex items-center justify-center shrink-0 mt-1">
+                      <img id="cert-logo-left-img" src="" alt="College Logo" class="hidden w-full h-full object-contain" />
+                      <svg id="cert-logo-left-default" class="w-24 h-24" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="3.5" />
+                        <circle cx="50" cy="50" r="38" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="3 2" />
+                        <path d="M50 20 L68 38 H32 L50 20Z" fill="#1E3A8A" />
+                        <rect x="36" y="40" width="28" height="22" rx="2" fill="#1E3A8A" />
+                        <text x="50" y="55" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">KASC</text>
+                        <text x="50" y="77" text-anchor="middle" fill="#8B1E1E" font-size="7.5" font-weight="800">COIMBATORE</text>
+                      </svg>
+                    </div>
+
+                    <!-- Center College Title Block -->
+                    <div class="flex-1 text-center px-2">
+                      <h1 id="cert-college-1" class="text-[31px] leading-[1.22] font-extrabold text-[#8B1E1E] tracking-tight">
+                        கொங்குநாடு கலை மற்றும் அறிவியல்
+                      </h1>
+                      <h2 id="cert-college-2" class="text-[31px] leading-[1.2] font-extrabold text-[#8B1E1E] tracking-tight">
+                        கல்லூரி
+                      </h2>
+                      <p id="cert-college-status" class="text-[19px] font-bold text-[#8B1E1E] mt-0.5">(தன்னாட்சி)</p>
+                      <p id="cert-accred-1" class="text-[13px] font-semibold text-slate-700 mt-1">
+                        (தேசிய மதிப்பீட்டு மீள்தர நிர்ணயக் குழுவின் 'A+' தகுதி பெற்றது)
+                      </p>
+                      <p id="cert-accred-2" class="text-[13px] font-semibold text-slate-700">
+                        (பல்கலைக்கழக நிதிநல்கைக் குழுவின் தனிச்சிறப்புத்திறன் கல்லூரித் தகுதி பெற்றது)
+                      </p>
+                      <p id="cert-city-pin" class="text-[16px] font-extrabold text-slate-800 mt-1">
+                        கோயம்புத்தூர் - 641 029.
+                      </p>
+                    </div>
+
+                    <!-- Right Dual Emblems -->
+                    <div class="flex items-center gap-2.5 shrink-0 mt-1">
+                      <!-- Right Emblem 1 (54th Year) -->
+                      <div class="w-[72px] h-[88px] flex items-center justify-center">
+                        <img id="cert-logo-right1-img" src="" alt="54th Year Emblem" class="hidden w-full h-full object-contain" />
+                        <svg id="cert-logo-right1-default" class="w-16 h-20" viewBox="0 0 80 96" fill="none">
+                          <rect x="6" y="6" width="68" height="84" rx="12" fill="#FEF3C7" stroke="#C59B27" stroke-width="2.5" />
+                          <circle cx="40" cy="42" r="24" fill="#8B1E1E" />
+                          <text x="40" y="49" text-anchor="middle" fill="#FDE68A" font-size="22" font-weight="900">54</text>
+                          <text x="40" y="80" text-anchor="middle" fill="#8B1E1E" font-size="8.5" font-weight="800">YEARS</text>
+                        </svg>
+                      </div>
+                      <!-- Right Emblem 2 (Tamil Club) -->
+                      <div class="w-[82px] h-[88px] flex items-center justify-center">
+                        <img id="cert-logo-right2-img" src="" alt="Tamil Club Emblem" class="hidden w-full h-full object-contain" />
+                        <svg id="cert-logo-right2-default" class="w-20 h-20" viewBox="0 0 100 100" fill="none">
+                          <circle cx="50" cy="50" r="45" fill="#FFFFFF" stroke="#334155" stroke-width="3" />
+                          <circle cx="50" cy="50" r="35" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" />
+                          <text x="50" y="56" text-anchor="middle" fill="#1E293B" font-size="16" font-weight="800">தமிழ்</text>
+                          <text x="50" y="74" text-anchor="middle" fill="#475569" font-size="7" font-weight="700">இலக்கிய மன்றம்</text>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- DEPARTMENT & MAIN TITLE -->
+                  <div class="text-center -mt-1">
+                    <h3 id="cert-dept-name" class="text-[26px] font-extrabold text-[#1E3A5F] leading-tight">தமிழ்த்துறை</h3>
+                    <p id="cert-dept-sub" class="text-[17px] font-bold text-[#1E3A5F]">(முதுகலை தமிழிலக்கியம்)</p>
+                    <p id="cert-presenter" class="text-[16px] font-bold text-[#1E3A5F] mt-0.5">வழங்கும்</p>
+
+                    <h2 id="cert-title" class="text-[40px] font-black text-[#4F6D28] cert-title-shadow tracking-wide mt-1.5 leading-tight">
+                      பாராட்டுச் சான்றிதழ்
+                    </h2>
+                  </div>
+
+                  <!-- CERTIFICATE BODY PARAGRAPH -->
+                  <div class="px-8 my-1">
+                    <p class="text-[20px] leading-[2.05] text-slate-900 font-medium text-justify">
+                      <span class="inline-block w-8"></span>
+                      <span id="cert-body-prefix" class="font-bold text-slate-900 mr-1.5">செல்வன்</span>
+                      <span id="cert-body-name" class="font-extrabold text-[#1E3A5F] border-b-2 border-dotted border-slate-500 px-3 pb-0.5 inline-block min-w-[200px] text-center">உங்கள் பெயர்</span>
+                      <span class="ml-1.5">அவர்கள்</span>
+                      <span id="cert-body-date" class="font-extrabold text-[#8B1E1E] underline decoration-[#8B1E1E]/50 underline-offset-4 mx-1.5">08.12.2026</span>
+                      <span>அன்று</span>
+                      <span class="font-extrabold text-[#1E3A5F] underline decoration-[#1E3A5F]/50 underline-offset-4 mx-1">“<span id="cert-body-topic">அறநூற்கருத்தும் அன்றாட வாழ்வும்</span>”</span>
+                      <span id="cert-body-suffix">என்னும் தலைப்பில் சொற்பொழிவில் கலந்து கொண்டமைக்காக பாராட்டி சான்றிதழ் வழங்கப்படுகிறது.</span>
+                    </p>
+                  </div>
+
+                  <!-- BOTTOM 5-COLUMN SIGNATURE STRIP -->
+                  <div id="cert-signatures-grid" class="grid grid-cols-5 gap-3 items-end pt-2">
+                    <!-- Populated dynamically by JS -->
+                  </div>
+
+                </div>
+              </div>
+              <!-- ==================== END CERTIFICATE ==================== -->
+
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- OFF-SCREEN EXPORT STAGE & PRINT STAGE -->
+  <div id="export-stage"></div>
+  <div id="print-stage"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl px-7 py-6 flex flex-col items-center gap-3 shadow-2xl max-w-xs w-full text-center">
+      <div class="w-10 h-10 border-4 border-amber-500/30 border-t-amber-400 rounded-full animate-spin"></div>
+      <p id="loading-text" class="text-sm font-bold text-white font-tamil">சான்றிதழ் உருவாக்கப்படுகிறது...</p>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (No browser alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Reset to Factory Defaults?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">This will restore all certificate text, logos, watermark, signatures, and login credentials back to default values.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ==================== DEFAULT CONFIGURATION ==================== */
+    const DEFAULT_CONFIG = {
+      collegeLine1: 'கொங்குநாடு கலை மற்றும் அறிவியல்',
+      collegeLine2: 'கல்லூரி',
+      collegeStatus: '(தன்னாட்சி)',
+      accred1: "(தேசிய மதிப்பீட்டு மீள்தர நிர்ணயக் குழுவின் 'A+' தகுதி பெற்றது)",
+      accred2: '(பல்கலைக்கழக நிதிநல்கைக் குழுவின் தனிச்சிறப்புத்திறன் கல்லூரித் தகுதி பெற்றது)',
+      cityPin: 'கோயம்புத்தூர் - 641 029.',
+      deptName: 'தமிழ்த்துறை',
+      deptSub: '(முதுகலை தமிழிலக்கியம்)',
+      presenterLabel: 'வழங்கும்',
+      certTitle: 'பாராட்டுச் சான்றிதழ்',
+      eventDate: '08.12.2026',
+      eventTopic: 'அறநூற்கருத்தும் அன்றாட வாழ்வும்',
+      bodySuffix: 'என்னும் தலைப்பில் சொற்பொழிவில் கலந்து கொண்டமைக்காக பாராட்டி சான்றிதழ் வழங்கப்படுகிறது.',
+      watermarkOpacity: 12,
+      accessCode: 'TAMIL2026',
+      adminUser: 'admin',
+      adminPass: 'admin123',
+      signatories: [
+        { role: 'நிகழ்வு ஒருங்கிணைப்பாளர்', name: 'முனைவர். ம. பிரவீன் குமார்' },
+        { role: 'சுயநிதிப்பிரிவு தமிழ்த்துறைத் தலைவர்', name: 'முனைவர். அ.இராஜலட்சுமி' },
+        { role: 'கல்விப்புல ஒருங்கிணைப்பாளர்', name: 'முனைவர். அ.முத்துச்சாமி' },
+        { role: 'முதல்வர்', name: 'முனைவர். வே. சங்கீதா' },
+        { role: 'செயலர்', name: 'முனைவர். சி.ஏ. வாசுகி' }
+      ]
+    };
+
+    const LS_CONFIG_KEY = 'kasc_tamil_cert_config_v2';
+    const LS_ASSETS_KEY = 'kasc_tamil_cert_assets_v2';
+
+    /* ==================== STATE ==================== */
+    let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    let assets = {}; // { logoLeft, logoRight1, logoRight2, watermark, sig0..sig4 }
+    let currentRole = null; // 'user' | 'admin'
+    let participant = { prefix: 'செல்வன்', name: '' };
+    let zoomMode = 'fit'; // 'fit' | number (e.g. 0.5 .. 1.2)
+
+    /* ==================== FIREBASE STATE (NON-BLOCKING) ==================== */
+    let db = null;
+    let fbUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kasc-tamil-cert-portal';
+
+    /* ==================== SAFE LOCAL CACHE HELPERS ==================== */
+    function loadFromLocalCache() {
+      try {
+        const rawCfg = window.localStorage.getItem(LS_CONFIG_KEY);
+        if (rawCfg) {
+          const parsed = JSON.parse(rawCfg);
+          config = { ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...parsed };
+          if (!Array.isArray(config.signatories) || config.signatories.length !== 5) {
+            config.signatories = JSON.parse(JSON.stringify(DEFAULT_CONFIG.signatories));
+          }
+        }
+        const rawAssets = window.localStorage.getItem(LS_ASSETS_KEY);
+        if (rawAssets) {
+          assets = JSON.parse(rawAssets) || {};
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted iframes
+      }
+    }
+
+    function saveToLocalCache() {
+      try {
+        window.localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(config));
+        window.localStorage.setItem(LS_ASSETS_KEY, JSON.stringify(assets));
+      } catch (err) {
+        // Ignore quota or iframe storage restrictions
+      }
+    }
+
+    /* ==================== BACKGROUND FIREBASE SYNC ==================== */
+    function setSyncStatus(text, colorClass) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-status-text');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      if (label) label.textContent = text;
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus('Local Mode Ready', 'bg-emerald-400');
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          fbUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          fbUser = cred.user;
+        }
+
+        if (!fbUser) return;
+
+        // Fetch separate Firestore documents (strict /artifacts/{appId}/public/data/... path)
+        const cfgSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_config', 'main'));
+        if (cfgSnap.exists()) {
+          const data = cfgSnap.data();
+          config = { ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...data };
+        }
+
+        const logosSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'logos'));
+        if (logosSnap.exists()) {
+          Object.assign(assets, logosSnap.data());
+        }
+
+        const sigs1Snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'sigs_1'));
+        if (sigs1Snap.exists()) {
+          Object.assign(assets, sigs1Snap.data());
+        }
+
+        const sigs2Snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'sigs_2'));
+        if (sigs2Snap.exists()) {
+          Object.assign(assets, sigs2Snap.data());
+        }
+
+        saveToLocalCache();
+        renderCertificate();
+        if (currentRole === 'admin') populateAdminEditor();
+        setSyncStatus('Cloud Synced ✓', 'bg-emerald-400');
+      } catch (err) {
+        console.warn('Cloud sync skipped:', err.message);
+        setSyncStatus('Offline / Local Ready', 'bg-amber-400');
+      }
+    }
+
+    async function persistAllData() {
+      saveToLocalCache();
+      if (!db || !fbUser) {
+        showToast('Saved ✓', 'success');
+        return;
+      }
+      try {
+        await Promise.all([
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_config', 'main'), config),
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'logos'), {
+            logoLeft: assets.logoLeft || '',
+            logoRight1: assets.logoRight1 || '',
+            logoRight2: assets.logoRight2 || '',
+            watermark: assets.watermark || ''
+          }),
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'sigs_1'), {
+            sig0: assets.sig0 || '',
+            sig1: assets.sig1 || '',
+            sig2: assets.sig2 || ''
+          }),
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portal_assets', 'sigs_2'), {
+            sig3: assets.sig3 || '',
+            sig4: assets.sig4 || ''
+          })
+        ]);
+        showToast('Saved to Cloud ✓', 'success');
+      } catch (err) {
+        console.warn('Cloud save error:', err);
+        showToast('Saved Locally ✓', 'success');
+      }
+    }
+
+    /* ==================== TOAST & LOADING HELPERS ==================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/50 text-red-200',
+        info: 'bg-slate-900/95 border-amber-500/40 text-amber-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-semibold font-tamil max-w-sm transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function setLoading(show, text = 'சான்றிதழ் உருவாக்கப்படுகிறது...') {
+      const overlay = document.getElementById('loading-overlay');
+      const label = document.getElementById('loading-text');
+      if (label) label.textContent = text;
+      overlay.classList.toggle('hidden', !show);
+    }
+
+    /* ==================== LOGIN TAB SWITCHING & AUTH ==================== */
+    const tabUserBtn = document.getElementById('tab-user-login');
+    const tabAdminBtn = document.getElementById('tab-admin-login');
+    const userLoginForm = document.getElementById('user-login-form');
+    const adminLoginForm = document.getElementById('admin-login-form');
+
+    function switchLoginTab(mode) {
+      if (mode === 'user') {
+        tabUserBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-md';
+        tabAdminBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+        userLoginForm.classList.remove('hidden');
+        adminLoginForm.classList.add('hidden');
+      } else {
+        tabAdminBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-md';
+        tabUserBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+        adminLoginForm.classList.remove('hidden');
+        userLoginForm.classList.add('hidden');
+      }
+    }
+
+    tabUserBtn.addEventListener('click', () => switchLoginTab('user'));
+    tabAdminBtn.addEventListener('click', () => switchLoginTab('admin'));
+
+    document.getElementById('btn-quick-fill-code').addEventListener('click', () => {
+      const input = document.getElementById('user-access-code');
+      input.value = config.accessCode || 'TAMIL2026';
+      input.focus();
+    });
+
+    // Show / Hide Admin Password
+    document.getElementById('btn-toggle-admin-pw').addEventListener('click', () => {
+      const pwInput = document.getElementById('admin-password');
+      const eyeShow = document.getElementById('eye-icon-show');
+      const eyeHide = document.getElementById('eye-icon-hide');
+      const isPass = pwInput.type === 'password';
+      pwInput.type = isPass ? 'text' : 'password';
+      eyeShow.classList.toggle('hidden', isPass);
+      eyeHide.classList.toggle('hidden', !isPass);
+    });
+
+    // Participant Login Submit
+    userLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('user-access-code').value.trim().toUpperCase();
+      const expected = (config.accessCode || 'TAMIL2026').trim().toUpperCase();
+      if (entered !== expected) {
+        showToast('தவறான அணுகல் குறியீடு (Invalid Access Code)', 'error');
+        return;
+      }
+      participant = { prefix: 'செல்வன்', name: '' };
+      document.getElementById('dashboard-user-name').value = '';
+      updatePrefixPillsUI('செல்வன்');
+      openPortal('user');
+      setTimeout(() => document.getElementById('dashboard-user-name').focus(), 120);
+    });
+
+    // Admin Login Submit
+    adminLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('admin-username').value.trim();
+      const p = document.getElementById('admin-password').value;
+      if (u === config.adminUser && p === config.adminPass) {
+        document.getElementById('admin-username').value = '';
+        document.getElementById('admin-password').value = '';
+        openPortal('admin');
+      } else {
+        showToast('Invalid Admin Username or Password', 'error');
+      }
+    });
+
+    // Logout
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      currentRole = null;
+      document.getElementById('portal-view').classList.add('hidden');
+      document.getElementById('portal-view').classList.remove('flex');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('user-access-code').value = '';
+      renderCertificate();
+    });
+
+    function openPortal(role) {
+      currentRole = role;
+      document.getElementById('login-view').classList.add('hidden');
+      const portalView = document.getElementById('portal-view');
+      portalView.classList.remove('hidden');
+      portalView.classList.add('flex');
+
+      const adminPanel = document.getElementById('admin-panel');
+      const mobSwitcher = document.getElementById('mobile-admin-switcher');
+      const userCard = document.getElementById('user-details-card');
+      const previewPane = document.getElementById('preview-pane');
+      const roleBadge = document.getElementById('role-badge');
+
+      if (role === 'admin') {
+        roleBadge.textContent = 'Admin Studio Mode';
+        adminPanel.classList.remove('hidden');
+        adminPanel.classList.add('flex');
+        mobSwitcher.classList.remove('hidden');
+        userCard.classList.add('hidden');
+        if (!participant.name) participant.name = 'க. அருண்';
+        populateAdminEditor();
+        setMobileAdminView('editor');
+      } else {
+        roleBadge.textContent = 'Participant Portal';
+        adminPanel.classList.add('hidden');
+        adminPanel.classList.remove('flex');
+        mobSwitcher.classList.add('hidden');
+        userCard.classList.remove('hidden');
+        previewPane.classList.remove('hidden');
+      }
+
+      renderCertificate();
+      setTimeout(applyZoom, 80);
+    }
+
+    /* ==================== MOBILE ADMIN SWITCHER ==================== */
+    function setMobileAdminView(view) {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('admin-panel').classList.remove('hidden');
+        document.getElementById('preview-pane').classList.remove('hidden');
+        return;
+      }
+      const btnEd = document.getElementById('mob-btn-editor');
+      const btnPr = document.getElementById('mob-btn-preview');
+      const adminPanel = document.getElementById('admin-panel');
+      const previewPane = document.getElementById('preview-pane');
+
+      if (view === 'editor') {
+        adminPanel.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        btnEd.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition';
+        btnPr.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 transition';
+      } else {
+        adminPanel.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        btnPr.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition';
+        btnEd.className = 'py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 transition';
+        setTimeout(applyZoom, 60);
+      }
+    }
+
+    document.getElementById('mob-btn-editor').addEventListener('click', () => setMobileAdminView('editor'));
+    document.getElementById('mob-btn-preview').addEventListener('click', () => setMobileAdminView('preview'));
+
+    /* ==================== PARTICIPANT PREFIX & NAME BINDINGS ==================== */
+    function updatePrefixPillsUI(selected) {
+      document.querySelectorAll('.prefix-pill').forEach((btn) => {
+        const val = btn.getAttribute('data-prefix');
+        if (val === selected) {
+          btn.className = 'prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-tamil transition active:scale-95 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow';
+        } else {
+          btn.className = 'prefix-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold font-tamil transition active:scale-95 bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-white';
+        }
+      });
+    }
+
+    document.querySelectorAll('.prefix-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-prefix');
+        participant.prefix = val;
+        updatePrefixPillsUI(val);
+        renderCertificate();
+      });
+    });
+
+    document.getElementById('dashboard-user-name').addEventListener('input', (e) => {
+      participant.name = e.target.value;
+      const badge = document.getElementById('role-badge');
+      if (currentRole === 'user') {
+        badge.textContent = participant.name.trim()
+          ? `${participant.prefix ? participant.prefix + ' ' : ''}${participant.name.trim()}`
+          : 'Participant Portal';
+      }
+      renderCertificate();
+    });
+
+    /* ==================== ADMIN TABS & EDITOR BINDINGS ==================== */
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-admin-tab');
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-bold bg-amber-500 text-slate-950 transition'
+            : 'admin-tab-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-300 hover:text-white transition';
+        });
+        document.querySelectorAll('.admin-tab-pane').forEach((pane) => {
+          pane.classList.toggle('hidden', pane.id !== `admin-tab-${target}`);
+        });
+      });
+    });
+
+    function populateAdminEditor() {
+      document.getElementById('edit-preview-prefix').value = participant.prefix;
+      document.getElementById('edit-preview-name').value = participant.name;
+
+      document.getElementById('edit-college1').value = config.collegeLine1;
+      document.getElementById('edit-college2').value = config.collegeLine2;
+      document.getElementById('edit-status').value = config.collegeStatus;
+      document.getElementById('edit-accred1').value = config.accred1;
+      document.getElementById('edit-accred2').value = config.accred2;
+      document.getElementById('edit-city').value = config.cityPin;
+      document.getElementById('edit-dept').value = config.deptName;
+      document.getElementById('edit-dept-sub').value = config.deptSub;
+      document.getElementById('edit-presenter').value = config.presenterLabel;
+      document.getElementById('edit-title').value = config.certTitle;
+      document.getElementById('edit-date').value = config.eventDate;
+      document.getElementById('edit-topic').value = config.eventTopic;
+      document.getElementById('edit-body-suffix').value = config.bodySuffix;
+
+      document.getElementById('edit-watermark-opacity').value = config.watermarkOpacity;
+      document.getElementById('watermark-opacity-val').textContent = `${config.watermarkOpacity}%`;
+
+      document.getElementById('edit-access-code').value = config.accessCode;
+      document.getElementById('edit-admin-user').value = config.adminUser;
+      document.getElementById('edit-admin-pass').value = config.adminPass;
+
+      updateAssetStatusLabels();
+      renderAdminSignaturesEditor();
+    }
+
+    function updateAssetStatusLabels() {
+      ['logoLeft', 'logoRight1', 'logoRight2', 'watermark'].forEach((key) => {
+        const el = document.getElementById(`status-${key}`);
+        if (el) {
+          el.textContent = assets[key] ? 'Custom Image Uploaded ✓' : 'Default Emblem Active';
+          el.className = assets[key] ? 'text-[11px] text-emerald-400 font-semibold' : 'text-[11px] text-slate-400';
+        }
+      });
+    }
+
+    function renderAdminSignaturesEditor() {
+      const container = document.getElementById('admin-sigs-container');
+      container.innerHTML = '';
+      config.signatories.forEach((sig, idx) => {
+        const key = `sig${idx}`;
+        const hasImg = !!assets[key];
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/60 border border-slate-800 rounded-2xl p-3 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-400">Signatory #${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <label class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer">
+                ${hasImg ? 'Replace Sig' : 'Upload Sig'}
+                <input type="file" accept="image/*" class="hidden sig-file-input" data-sig-key="${key}" />
+              </label>
+              ${hasImg ? `<button type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-red-300 text-[11px] font-bold sig-remove-btn" data-sig-key="${key}">✕</button>` : ''}
+            </div>
+          </div>
+          ${hasImg ? `<div class="h-12 bg-white/95 rounded-lg p-1 flex items-center justify-center"><img src="${assets[key]}" class="max-h-full max-w-full object-contain" /></div>` : ''}
+          <input type="text" value="${sig.role.replace(/"/g, '&quot;')}" data-sig-idx="${idx}" data-sig-field="role" placeholder="Designation" class="sig-text-input w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+          <input type="text" value="${sig.name.replace(/"/g, '&quot;')}" data-sig-idx="${idx}" data-sig-field="name" placeholder="Name" class="sig-text-input w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-tamil" />
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.sig-text-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.getAttribute('data-sig-idx'));
+          const field = e.target.getAttribute('data-sig-field');
+          config.signatories[idx][field] = e.target.value;
+          renderCertificate();
+        });
+      });
+
+      container.querySelectorAll('.sig-file-input').forEach((inp) => {
+        inp.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const key = e.target.getAttribute('data-sig-key');
+          await handleImageUpload(file, key, 500);
+          renderAdminSignaturesEditor();
+        });
+      });
+
+      container.querySelectorAll('.sig-remove-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-sig-key');
+          delete assets[key];
+          renderCertificate();
+          renderAdminSignaturesEditor();
+          persistAllData();
+        });
+      });
+    }
+
+    // Bind Text Inputs
+    const textBindings = [
+      ['edit-college1', 'collegeLine1'],
+      ['edit-college2', 'collegeLine2'],
+      ['edit-status', 'collegeStatus'],
+      ['edit-accred1', 'accred1'],
+      ['edit-accred2', 'accred2'],
+      ['edit-city', 'cityPin'],
+      ['edit-dept', 'deptName'],
+      ['edit-dept-sub', 'deptSub'],
+      ['edit-presenter', 'presenterLabel'],
+      ['edit-title', 'certTitle'],
+      ['edit-date', 'eventDate'],
+      ['edit-topic', 'eventTopic'],
+      ['edit-body-suffix', 'bodySuffix'],
+      ['edit-access-code', 'accessCode'],
+      ['edit-admin-user', 'adminUser'],
+      ['edit-admin-pass', 'adminPass']
+    ];
+
+    textBindings.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        config[key] = key === 'accessCode' ? e.target.value.toUpperCase() : e.target.value;
+        renderCertificate();
+      });
+    });
+
+    document.getElementById('edit-preview-prefix').addEventListener('change', (e) => {
+      participant.prefix = e.target.value;
+      renderCertificate();
+    });
+    document.getElementById('edit-preview-name').addEventListener('input', (e) => {
+      participant.name = e.target.value;
+      renderCertificate();
+    });
+
+    document.getElementById('edit-watermark-opacity').addEventListener('input', (e) => {
+      config.watermarkOpacity = Number(e.target.value);
+      document.getElementById('watermark-opacity-val').textContent = `${config.watermarkOpacity}%`;
+      renderCertificate();
+    });
+
+    /* ==================== CLIENT-SIDE IMAGE COMPRESSION ==================== */
+    function compressImageFile(file, maxWidth = 500) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            // Keep PNG transparency for logos/sigs; use WebP/PNG
+            const dataUrl = canvas.toDataURL('image/png');
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageUpload(file, assetKey, maxWidth) {
+      try {
+        const compressed = await compressImageFile(file, maxWidth);
+        assets[assetKey] = compressed;
+        renderCertificate();
+        updateAssetStatusLabels();
+        await persistAllData();
+      } catch (err) {
+        showToast('Image upload failed. Please try another image.', 'error');
+      }
+    }
+
+    document.querySelectorAll('.asset-upload').forEach((inp) => {
+      inp.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const key = e.target.getAttribute('data-asset-key');
+        const maxW = key === 'watermark' ? 900 : 500;
+        await handleImageUpload(file, key, maxW);
+        e.target.value = '';
+      });
+    });
+
+    document.querySelectorAll('.asset-remove').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-asset-key');
+        delete assets[key];
+        renderCertificate();
+        updateAssetStatusLabels();
+        persistAllData();
+      });
+    });
+
+    document.getElementById('btn-save-all').addEventListener('click', () => {
+      persistAllData();
+    });
+
+    // Reset Defaults with Custom Modal
+    document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      assets = {};
+      populateAdminEditor();
+      renderCertificate();
+      await persistAllData();
+      showToast('Reset to Factory Defaults ✓', 'info');
+    });
+
+    /* ==================== CERTIFICATE RENDERER ==================== */
+    function renderCertificate() {
+      const hintEl = document.getElementById('login-access-code-hint');
+      if (hintEl) hintEl.textContent = config.accessCode || 'TAMIL2026';
+
+      document.getElementById('info-topic').textContent = config.eventTopic;
+      document.getElementById('info-date').textContent = config.eventDate;
+
+      document.getElementById('cert-college-1').textContent = config.collegeLine1;
+      document.getElementById('cert-college-2').textContent = config.collegeLine2;
+      document.getElementById('cert-college-status').textContent = config.collegeStatus;
+      document.getElementById('cert-accred-1').textContent = config.accred1;
+      document.getElementById('cert-accred-2').textContent = config.accred2;
+      document.getElementById('cert-city-pin').textContent = config.cityPin;
+      document.getElementById('cert-dept-name').textContent = config.deptName;
+      document.getElementById('cert-dept-sub').textContent = config.deptSub;
+      document.getElementById('cert-presenter').textContent = config.presenterLabel;
+      document.getElementById('cert-title').textContent = config.certTitle;
+
+      const prefixEl = document.getElementById('cert-body-prefix');
+      prefixEl.textContent = participant.prefix || '';
+      prefixEl.style.display = participant.prefix ? 'inline' : 'none';
+
+      document.getElementById('cert-body-name').textContent = participant.name.trim() || 'உங்கள் பெயர்';
+      document.getElementById('cert-body-date').textContent = config.eventDate;
+      document.getElementById('cert-body-topic').textContent = config.eventTopic;
+      document.getElementById('cert-body-suffix').textContent = config.bodySuffix;
+
+      // Logos
+      toggleAssetImg('logoLeft', 'cert-logo-left-img', 'cert-logo-left-default');
+      toggleAssetImg('logoRight1', 'cert-logo-right1-img', 'cert-logo-right1-default');
+      toggleAssetImg('logoRight2', 'cert-logo-right2-img', 'cert-logo-right2-default');
+      toggleAssetImg('watermark', 'cert-watermark-img', 'cert-watermark-default');
+      document.getElementById('cert-watermark-layer').style.opacity = (config.watermarkOpacity ?? 12) / 100;
+
+      // 5 Signatures Grid
+      const sigGrid = document.getElementById('cert-signatures-grid');
+      sigGrid.innerHTML = '';
+      config.signatories.forEach((sig, idx) => {
+        const imgData = assets[`sig${idx}`];
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center text-center px-1';
+        col.innerHTML = `
+          <div class="h-[62px] w-full flex items-end justify-center mb-1">
+            ${imgData
+              ? `<img src="${imgData}" alt="Signature" class="max-h-[58px] max-w-[155px] object-contain" />`
+              : `<div class="w-28 border-b border-slate-300/70 mb-2"></div>`
+            }
+          </div>
+          <p class="text-[12px] font-extrabold text-[#8B1E1E] leading-snug">${sig.role}</p>
+          <p class="text-[12px] font-bold text-slate-800 mt-0.5 leading-snug">${sig.name}</p>
+        `;
+        sigGrid.appendChild(col);
+      });
+    }
+
+    function toggleAssetImg(assetKey, imgId, defaultId) {
+      const imgEl = document.getElementById(imgId);
+      const defEl = document.getElementById(defaultId);
+      if (assets[assetKey]) {
+        imgEl.src = assets[assetKey];
+        imgEl.classList.remove('hidden');
+        defEl.classList.add('hidden');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        defEl.classList.remove('hidden');
+      }
+    }
+
+    /* ==================== RESPONSIVE ZOOM CONTROLS ==================== */
+    function applyZoom() {
+      const viewport = document.getElementById('cert-viewport');
+      const wrapper = document.getElementById('cert-scale-wrapper');
+      const label = document.getElementById('zoom-label');
+      if (!viewport || !wrapper) return;
+
+      const availableW = Math.max(260, viewport.clientWidth - 28);
+      let scale = 1;
+      if (zoomMode === 'fit') {
+        scale = Math.min(1, availableW / 1123);
+        label.textContent = 'Fit';
+      } else {
+        scale = zoomMode;
+        label.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      wrapper.style.transform = `scale(${scale})`;
+      // Adjust wrapper height so there's no empty gap below scaled certificate
+      wrapper.style.height = `${Math.ceil(794 * scale)}px`;
+      wrapper.style.width = `${Math.ceil(1123 * scale)}px`;
+      const certNode = document.getElementById('certificate-node');
+      certNode.style.transformOrigin = 'top left';
+    }
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      const current = zoomMode === 'fit'
+        ? Math.min(1, (document.getElementById('cert-viewport').clientWidth - 28) / 1123)
+        : zoomMode;
+      zoomMode = Math.min(1.25, +(current + 0.15).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      const current = zoomMode === 'fit'
+        ? Math.min(1, (document.getElementById('cert-viewport').clientWidth - 28) / 1123)
+        : zoomMode;
+      zoomMode = Math.max(0.25, +(current - 0.15).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+      zoomMode = 'fit';
+      applyZoom();
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentRole) applyZoom();
+    });
+
+    /* ==================== BULLETPROOF MOBILE EXPORT (PNG / PDF / PRINT) ==================== */
+    function validateBeforeExport() {
+      if (currentRole === 'user' && !participant.name.trim()) {
+        showToast('தயவுசெய்து உங்கள் பெயரை உள்ளிடவும் / Please enter your name', 'error');
+        const input = document.getElementById('dashboard-user-name');
+        if (input) {
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input.focus();
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function getSafeFileName(ext) {
+      const base = (participant.name || 'Certificate')
+        .replace(/[^a-zA-Z0-9\u0B80-\u0BFF\s]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return `KASC_Tamil_Certificate_${base || 'Participant'}.${ext}`;
+    }
+
+    async function renderCertificateCanvas() {
+      const stage = document.getElementById('export-stage');
+      stage.innerHTML = '';
+
+      const original = document.getElementById('certificate-node');
+      const clone = original.cloneNode(true);
+      clone.id = 'certificate-clone';
+      clone.style.transform = 'none';
+      clone.style.width = '1123px';
+      clone.style.height = '794px';
+      clone.style.margin = '0';
+      stage.appendChild(clone);
+
+      // Wait for fonts & all images in clone
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      const imgs = Array.from(clone.querySelectorAll('img')).filter((im) => !im.classList.contains('hidden') && im.src);
+      await Promise.all(
+        imgs.map((im) =>
+          im.complete
+            ? Promise.resolve()
+            : new Promise((res) => { im.onload = res; im.onerror = res; })
+        )
+      );
+
+      // Memory-safe scale: 1.5x on mobile, 2x on desktop
+      const isMobile = window.innerWidth < 768;
+      const canvas = await window.html2canvas(clone, {
+        scale: isMobile ? 1.5 : 2,
+        width: 1123,
+        height: 794,
+        windowWidth: 1123,
+        windowHeight: 794,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#FDFBF7',
+        logging: false
+      });
+
+      stage.innerHTML = '';
+      return canvas;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    // HD PNG Export
+    document.getElementById('btn-download-png').addEventListener('click', async () => {
+      if (!validateBeforeExport()) return;
+      setLoading(true, 'HD PNG சான்றிதழ் உருவாக்கப்படுகிறது...');
+      try {
+        const canvas = await renderCertificateCanvas();
+        const filename = getSafeFileName('png');
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              triggerBlobDownload(blob, filename);
+              showToast('HD PNG Downloaded ✓', 'success');
+            } else {
+              const a = document.createElement('a');
+              a.href = canvas.toDataURL('image/png');
+              a.download = filename;
+              a.click();
+              showToast('HD PNG Downloaded ✓', 'success');
+            }
+            setLoading(false);
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = filename;
+          a.click();
+          showToast('HD PNG Downloaded ✓', 'success');
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error(err);
+        setLoading(false);
+        showToast('PNG Export failed. Try Print A4 Landscape.', 'error');
+      }
+    });
+
+    // A4 PDF Export
+    document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+      if (!validateBeforeExport()) return;
+      setLoading(true, 'A4 PDF சான்றிதழ் உருவாக்கப்படுகிறது...');
+      try {
+        const canvas = await renderCertificateCanvas();
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+        pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
+        pdf.save(getSafeFileName('pdf'));
+        showToast('A4 PDF Downloaded ✓', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('PDF Export failed. Try Print A4 Landscape.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Print A4 Landscape
+    document.getElementById('btn-print-a4').addEventListener('click', () => {
+      if (!validateBeforeExport()) return;
+      const printStage = document.getElementById('print-stage');
+      printStage.innerHTML = '';
+      const clone = document.getElementById('certificate-node').cloneNode(true);
+      clone.style.transform = 'none';
+      printStage.appendChild(clone);
+      window.print();
+    });
+
+    /* ==================== INITIALIZE APP IMMEDIATELY ==================== */
+    loadFromLocalCache();
+    renderCertificate();
+    initCloudSync(); // Non-blocking background sync
+  </script>
+</body>
+</html>
